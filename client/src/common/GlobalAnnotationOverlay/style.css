@@ -1,0 +1,543 @@
+/**
+ * 全局标注浮层样式
+ *
+ * 使用 fixed 定位，高 zIndex 覆盖原型内容
+ * 中性配色，橙色作为标注主色，与原型视觉区分
+ */
+
+.global-annotation-overlay {
+    position: fixed;
+    z-index: 9998;
+    inset: 0;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    color: #1f2329;
+}
+
+.global-annotation-overlay > * {
+    pointer-events: auto;
+}
+
+/* ===== 编辑模式：高亮 hover 元素 ===== */
+body.global-annotation-editing {
+    cursor: crosshair;
+}
+
+body.global-annotation-editing *:not(#__axhub_annotation_host__):not(.global-annotation-overlay *):not(.global-annotation-overlay) {
+    cursor: crosshair !important;
+}
+
+body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.global-annotation-overlay *):not(.global-annotation-overlay *) {
+    outline: 2px solid #D97706 !important;
+    outline-offset: 2px !important;
+    background-color: rgba(217, 119, 6, 0.06) !important;
+}
+
+/* ===== 标记点 ===== */
+.global-annotation-marker {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: #D97706;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transform: translate(-8px, -8px);
+    z-index: 9999;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.global-annotation-marker:hover {
+    transform: translate(-8px, -8px) scale(1.2);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+}
+
+.global-annotation-marker-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+/* ===== 标注气泡 ===== */
+.global-annotation-bubble {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    background: #ffffff;
+    border: 1px solid #e5e6eb;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    z-index: 10000;
+    transform: translate(16px, -8px);
+    overflow: hidden;
+    animation: ga-bubble-in 0.15s ease;
+}
+
+@keyframes ga-bubble-in {
+    from {
+        opacity: 0;
+        transform: translate(16px, -4px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate(16px, -8px) scale(1);
+    }
+}
+
+.global-annotation-bubble-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f2f3f5;
+}
+
+.global-annotation-bubble-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2329;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-annotation-bubble-close {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #86909c;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-close:hover {
+    background: #f2f3f5;
+    color: #1f2329;
+}
+
+.global-annotation-bubble-text {
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #4e5969;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.global-annotation-bubble-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-top: 1px solid #f2f3f5;
+    background: #fafbfc;
+}
+
+.global-annotation-bubble-time {
+    font-size: 11px;
+    color: #c9cdd4;
+}
+
+.global-annotation-bubble-delete {
+    padding: 2px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #f53f3f;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.global-annotation-bubble-delete:hover {
+    background: #ffece8;
+}
+
+/* ===== 浮动入口按钮 ===== */
+.global-annotation-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid rgba(217, 119, 6, 0.4);
+    border-radius: 999px;
+    background: #ffffff;
+    color: #D97706;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    user-select: none;
+    z-index: 9999;
+}
+
+.global-annotation-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
+}
+
+.global-annotation-toggle.is-active {
+    background: #D97706;
+    color: #ffffff;
+    border-color: #D97706;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
+}
+
+.global-annotation-toggle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+}
+
+.global-annotation-toggle.is-active .global-annotation-toggle-dot {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+/* ===== 编辑模式提示条 ===== */
+.global-annotation-hint {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, 0.95);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+    pointer-events: none;
+    z-index: 9999;
+    animation: ga-hint-in 0.2s ease;
+}
+
+@keyframes ga-hint-in {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* ===== 标注列表 ===== */
+.global-annotation-list {
+    position: fixed;
+    right: 24px;
+    bottom: 76px;
+    max-width: 320px;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid #e5e6eb;
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.global-annotation-list-toggle {
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: #1f2329;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.global-annotation-list-toggle::after {
+    content: '▾';
+    color: #86909c;
+    font-size: 10px;
+}
+
+.global-annotation-list-items {
+    margin: 0;
+    padding: 4px 0 8px;
+    list-style: none;
+    border-top: 1px solid #f2f3f5;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.global-annotation-list-item {
+    padding: 8px 14px;
+    border-bottom: 1px solid #f7f8fa;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.global-annotation-list-item:hover {
+    background: #fafbfc;
+}
+
+.global-annotation-list-item:last-child {
+    border-bottom: 0;
+}
+
+.global-annotation-list-item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.global-annotation-list-item-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.global-annotation-list-item-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2329;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-annotation-list-item-delete {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #86909c;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.global-annotation-list-item-delete:hover {
+    background: #ffece8;
+    color: #f53f3f;
+}
+
+.global-annotation-list-item-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #4e5969;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ===== 标注输入弹窗 ===== */
+.global-annotation-overlay-mask {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    z-index: 9999;
+}
+
+.global-annotation-popup {
+    position: fixed;
+    z-index: 10000;
+    background: #ffffff;
+    border: 1px solid #e5e6eb;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+    overflow: hidden;
+    animation: ga-popup-in 0.16s ease;
+}
+
+@keyframes ga-popup-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.global-annotation-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f2f3f5;
+}
+
+.global-annotation-popup-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.global-annotation-popup-close {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #86909c;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.global-annotation-popup-close:hover {
+    background: #f2f3f5;
+    color: #1f2329;
+}
+
+.global-annotation-popup-target {
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #86909c;
+    background: #f7f8fa;
+    border-bottom: 1px solid #f2f3f5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-annotation-popup-target strong {
+    color: #1f2329;
+    font-weight: 600;
+}
+
+.global-annotation-textarea {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 12px auto;
+    padding: 10px 12px;
+    border: 1px solid #e5e6eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f2329;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 80px;
+    max-height: 200px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-sizing: border-box;
+}
+
+.global-annotation-textarea:focus {
+    border-color: #D97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+}
+
+.global-annotation-textarea::placeholder {
+    color: #c9cdd4;
+}
+
+.global-annotation-popup-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 14px;
+    gap: 12px;
+}
+
+.global-annotation-popup-tip {
+    font-size: 11px;
+    color: #c9cdd4;
+    flex: 1;
+    min-width: 0;
+}
+
+.global-annotation-popup-buttons {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.global-annotation-btn {
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.global-annotation-btn.is-secondary {
+    background: #ffffff;
+    border-color: #e5e6eb;
+    color: #4e5969;
+}
+
+.global-annotation-btn.is-secondary:hover {
+    background: #f7f8fa;
+    border-color: #c9cdd4;
+}
+
+.global-annotation-btn.is-primary {
+    background: #D97706;
+    color: #ffffff;
+}
+
+.global-annotation-btn.is-primary:hover:not(:disabled) {
+    background: #b45309;
+}
+
+.global-annotation-btn.is-primary:disabled {
+    background: #f2f3f5;
+    color: #c9cdd4;
+    cursor: not-allowed;
+}

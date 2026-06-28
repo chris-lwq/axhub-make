@@ -1,0 +1,987 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* =========================================================
+   简历原型 - 王萌
+   设计基底：Notion 温润极简（浅绿主调）
+   关键色：奶白纸感 + 浅绿强调 + 暖橙点缀
+   重点：突出数字（用大号衬线 + 绿色加重）
+   ========================================================= */
+
+.resume-shell {
+  --resume-bg: #eef0e8;
+  --resume-paper: #fbfaf6;
+  --resume-paper-soft: #f3f1e9;
+  --resume-ink: #1a1f1c;
+  --resume-ink-soft: #2a322d;
+  --resume-ink-muted: #4a5550;
+  --resume-ink-subtle: #6a756f;
+  --resume-hairline: #d8d5c9;
+  --resume-hairline-strong: #b4b0a3;
+  --resume-green: #4d8b54;
+  --resume-green-light: #6fa874;
+  --resume-green-soft: #d6e6d7;
+  --resume-green-tint: #e8f1e8;
+  --resume-green-deep: #2c5a31;
+  --resume-warm: #b06a3a;
+  --resume-warm-soft: #f4e3d4;
+  --resume-positive: #1aae39;
+
+  --resume-radius-card: 14px;
+  --resume-radius-pill: 9999px;
+
+  min-height: 100vh;
+  padding: 56px 24px 80px;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(77, 139, 84, 0.10), transparent 44%),
+    radial-gradient(circle at 88% 88%, rgba(176, 106, 58, 0.06), transparent 40%),
+    var(--resume-bg);
+  font-family: "Inter", "Notion Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--resume-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.resume-shell *,
+.resume-shell *::before,
+.resume-shell *::after {
+  box-sizing: border-box;
+}
+
+/* 顶部说明条 */
+.resume-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--resume-ink-subtle);
+}
+
+.resume-toolbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A4 简历纸 */
+.resume-page {
+  width: min(880px, 100%);
+  background: var(--resume-paper);
+  border: 1px solid var(--resume-hairline);
+  border-radius: var(--resume-radius-card);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 24px 60px -28px rgba(40, 48, 30, 0.18),
+    0 2px 6px rgba(40, 48, 30, 0.04);
+  padding: 56px 60px 48px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.resume-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(77, 139, 84, 0.04) 0,
+      rgba(77, 139, 84, 0.04) 1px,
+      transparent 1px,
+      transparent 22px
+    ),
+    radial-gradient(circle at 90% 0%, rgba(77, 139, 84, 0.10), transparent 42%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.resume-page::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--resume-green) 0%, var(--resume-warm) 100%);
+  z-index: 0;
+}
+
+/* 顶部 header */
+.resume-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 36px;
+  align-items: flex-start;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--resume-hairline);
+}
+
+.resume-header-main {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+
+.resume-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background:
+    linear-gradient(135deg, var(--resume-green) 0%, var(--resume-green-light) 60%, var(--resume-warm) 110%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: "Newsreader", "Noto Serif", "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 24px -16px rgba(77, 139, 84, 0.6);
+  flex-shrink: 0;
+}
+
+.resume-eyebrow {
+  margin: 0 0 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--resume-ink-subtle);
+}
+
+.resume-name {
+  margin: 0;
+  font-family: "Newsreader", "Noto Serif", "Times New Roman", serif;
+  font-weight: 500;
+  font-size: 48px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--resume-ink);
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resume-name-en {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  color: var(--resume-ink-subtle);
+  font-weight: 500;
+}
+
+.resume-title {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--resume-ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.resume-title-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--resume-green-deep);
+  background: var(--resume-green-tint);
+  border-radius: var(--resume-radius-pill);
+  letter-spacing: 0.02em;
+}
+
+.resume-title-divider {
+  color: var(--resume-ink-subtle);
+}
+
+.resume-title-en {
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--resume-ink-muted);
+}
+
+.resume-header-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.resume-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  border-radius: var(--resume-radius-pill);
+  background: var(--resume-warm-soft);
+  color: var(--resume-warm);
+}
+
+.resume-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px rgba(176, 106, 58, 0.18);
+}
+
+.resume-status.is-available {
+  background: var(--resume-green-tint);
+  color: var(--resume-green-deep);
+}
+
+.resume-status.is-available .resume-status-dot {
+  box-shadow: 0 0 0 4px rgba(77, 139, 84, 0.20);
+}
+
+.resume-header-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  margin: 0;
+  width: 100%;
+}
+
+.resume-header-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resume-header-meta dt {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--resume-ink-subtle);
+}
+
+.resume-header-meta dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--resume-ink-soft);
+}
+
+/* 关键指标带 - 突出数字 */
+.resume-highlights {
+  position: relative;
+  margin: 28px 0 32px;
+  padding: 24px 28px 26px;
+  background: linear-gradient(180deg, var(--resume-green-tint) 0%, var(--resume-paper-soft) 100%);
+  border: 1px solid var(--resume-green-soft);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.resume-highlights-rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--resume-green) 0%, transparent 60%);
+}
+
+.resume-highlights-eyebrow {
+  margin: 0 0 14px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--resume-green-deep);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resume-highlights-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: var(--resume-green);
+}
+
+.resume-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.resume-highlight {
+  position: relative;
+  padding: 6px 22px 4px;
+  border-right: 1px dashed var(--resume-green-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resume-highlight:last-child {
+  border-right: none;
+}
+
+.resume-highlight-index {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--resume-green);
+  opacity: 0.7;
+}
+
+.resume-highlight-value {
+  margin: 0;
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--resume-green-deep);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  letter-spacing: -0.02em;
+  position: relative;
+  padding-bottom: 6px;
+}
+
+.resume-highlight-value::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 3px;
+  background: var(--resume-green);
+  border-radius: 2px;
+}
+
+.resume-highlight-value em {
+  font-style: normal;
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--resume-green);
+  letter-spacing: 0;
+}
+
+.resume-highlight-label {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--resume-ink-muted);
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+/* 主体两列 */
+.resume-body {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 40px;
+  margin-top: 4px;
+}
+
+.resume-aside,
+.resume-main {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.resume-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resume-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--resume-ink-soft);
+}
+
+.resume-section-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--resume-green-deep);
+  background: var(--resume-green-tint);
+  padding: 3px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.resume-section-meta {
+  margin-left: auto;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--resume-ink-subtle);
+  font-weight: 400;
+}
+
+/* 摘要 */
+.resume-summary {
+  margin: 0;
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--resume-ink-soft);
+}
+
+/* 技能 */
+.resume-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resume-skills li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resume-skill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.resume-skill-label {
+  font-size: 13px;
+  color: var(--resume-ink-soft);
+  font-weight: 500;
+}
+
+.resume-skill-level {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--resume-ink-subtle);
+  text-transform: uppercase;
+}
+
+.resume-skill-bar {
+  height: 4px;
+  background: var(--resume-hairline);
+  border-radius: var(--resume-radius-pill);
+  overflow: hidden;
+}
+
+.resume-skill-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--resume-green) 0%, var(--resume-green-light) 100%);
+  border-radius: inherit;
+}
+
+/* 工具清单 */
+.resume-tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.resume-tools li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--resume-paper-soft);
+  border: 1px solid var(--resume-hairline);
+  border-radius: 8px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.resume-tools li:hover {
+  border-color: var(--resume-green);
+  background: var(--resume-green-tint);
+}
+
+.resume-tool-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--resume-green-deep);
+  letter-spacing: -0.005em;
+}
+
+.resume-tool-use {
+  font-size: 11.5px;
+  color: var(--resume-ink-muted);
+  letter-spacing: 0.01em;
+}
+
+/* 语言 */
+.resume-languages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resume-languages li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--resume-ink-soft);
+}
+
+.resume-language-name {
+  font-weight: 600;
+  color: var(--resume-ink);
+}
+
+.resume-language-mark {
+  color: var(--resume-green);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.resume-language-level {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--resume-ink-subtle);
+}
+
+/* 教育 */
+.resume-education-card {
+  padding: 14px 16px;
+  background: var(--resume-paper-soft);
+  border: 1px solid var(--resume-hairline);
+  border-left: 3px solid var(--resume-green);
+  border-radius: 8px;
+}
+
+.resume-education-school {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--resume-ink);
+}
+
+.resume-education-major {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--resume-ink-soft);
+}
+
+.resume-education-period {
+  margin: 6px 0 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--resume-green-deep);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.resume-education-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--resume-ink-muted);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* 职业经历 */
+.resume-experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 4px;
+  border-left: 1px dashed var(--resume-green-soft);
+  padding-left: 22px;
+}
+
+.resume-experience {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.resume-experience::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -28px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--resume-paper);
+  border: 2px solid var(--resume-green);
+  box-shadow: 0 0 0 4px var(--resume-paper);
+}
+
+.resume-experience-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.resume-experience-head-main {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.resume-experience-eyebrow {
+  margin: 0 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--resume-ink-muted);
+  text-transform: uppercase;
+}
+
+.resume-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--resume-warm);
+}
+
+.resume-experience h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--resume-ink);
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.resume-experience-divider {
+  margin: 0 6px;
+  color: var(--resume-ink-subtle);
+  font-weight: 400;
+}
+
+.resume-experience-company {
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-weight: 500;
+  color: var(--resume-green-deep);
+  font-style: italic;
+}
+
+.resume-experience-meta {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--resume-ink-muted);
+  line-height: 1.4;
+}
+
+.resume-experience-metrics {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.resume-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  background: var(--resume-green-tint);
+  border: 1px solid var(--resume-green-soft);
+  border-radius: 8px;
+  min-width: 88px;
+}
+
+.resume-metric-value {
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--resume-green-deep);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.resume-metric-label {
+  font-size: 11px;
+  color: var(--resume-ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.resume-experience-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--resume-ink-soft);
+}
+
+.resume-experience-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resume-experience-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--resume-ink-soft);
+}
+
+.resume-bullet-mark {
+  flex-shrink: 0;
+  margin-top: 9px;
+  width: 6px;
+  height: 1px;
+  background: var(--resume-hairline-strong);
+}
+
+/* 关键业绩 - 数字块 */
+.resume-numbers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.resume-numbers li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px 16px;
+  background: var(--resume-paper-soft);
+  border: 1px solid var(--resume-hairline);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.resume-numbers li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--resume-green);
+  opacity: 0.8;
+}
+
+.resume-number-value {
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--resume-green-deep);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.resume-number-value em {
+  font-style: normal;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--resume-green);
+}
+
+.resume-number-label {
+  font-size: 12.5px;
+  color: var(--resume-ink-muted);
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+}
+
+/* 资质 */
+.resume-recognitions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resume-recognitions li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  background: var(--resume-paper-soft);
+  border: 1px solid var(--resume-hairline);
+  border-radius: 10px;
+}
+
+.resume-recognition-year {
+  font-family: "Newsreader", "Noto Serif", serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--resume-green-deep);
+  min-width: 64px;
+  letter-spacing: -0.01em;
+}
+
+.resume-recognition-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--resume-ink);
+}
+
+.resume-recognition-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--resume-ink-muted);
+  line-height: 1.5;
+}
+
+/* 页脚 */
+.resume-footer {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--resume-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--resume-ink-subtle);
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+  .resume-page {
+    padding: 40px 28px 32px;
+  }
+  .resume-header {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .resume-header-aside {
+    align-items: flex-start;
+  }
+  .resume-header-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+  .resume-highlights-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .resume-highlight {
+    border-right: none;
+    border-bottom: 1px dashed var(--resume-green-soft);
+    padding: 14px 18px 12px;
+  }
+  .resume-highlight:nth-child(odd) {
+    border-right: 1px dashed var(--resume-green-soft);
+  }
+  .resume-highlight:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+  .resume-highlight-value {
+    font-size: 40px;
+  }
+  .resume-body {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .resume-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .resume-numbers {
+    grid-template-columns: 1fr;
+  }
+  .resume-number-value {
+    font-size: 32px;
+  }
+  .resume-name {
+    font-size: 38px;
+  }
+  .resume-experience-head {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 540px) {
+  .resume-shell {
+    padding: 28px 12px 48px;
+  }
+  .resume-page {
+    padding: 30px 18px 24px;
+  }
+  .resume-header-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .resume-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 26px;
+  }
+  .resume-name {
+    font-size: 32px;
+  }
+  .resume-highlights-grid {
+    grid-template-columns: 1fr;
+  }
+  .resume-highlight {
+    border-right: none !important;
+    border-bottom: 1px dashed var(--resume-green-soft);
+  }
+  .resume-highlight:last-child {
+    border-bottom: none;
+  }
+  .resume-tools {
+    grid-template-columns: 1fr;
+  }
+  .resume-experience-list {
+    padding-left: 16px;
+  }
+  .resume-experience::before {
+    left: -22px;
+  }
+}

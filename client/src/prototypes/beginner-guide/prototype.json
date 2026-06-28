@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-guide",
+  "name": "新手指导",
+  "description": "Axhub Make 新手指导原型，分七章引导用户完成 Agent 安装、模型选择、指令沟通、原型创建、原型编辑、原型发布和进阶指导，支持左侧目录切换章节。",
+  "tags": ["新手指导", "教程", "Axhub Make", "多页面"],
+  "pages": [
+    { "id": "install-agent", "title": "安装 Agent" },
+    { "id": "choose-model", "title": "选对模型" },
+    { "id": "give-instructions", "title": "给 AI 下达指令" },
+    { "id": "create-prototype", "title": "创建原型" },
+    { "id": "edit-prototype", "title": "编辑原型" },
+    { "id": "publish-prototype", "title": "发布原型" },
+    { "id": "advanced-guide", "title": "进阶指导" }
+  ],
+  "defaultPageId": "install-agent",
+  "variant": "editorial-agency"
+}
