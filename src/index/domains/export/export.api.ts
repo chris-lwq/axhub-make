@@ -55,7 +55,10 @@ async function parseResponseError(response: Response) {
     return `导出失败（${response.status}）`;
 }
 
-export async function downloadExportHtmlArchive(targetPath?: string, options: { includeSource?: boolean } = {}) {
+export async function downloadExportHtmlArchive(
+    targetPath?: string,
+    options: { includeSource?: boolean; annotations?: unknown[] } = {},
+) {
     const query = new URLSearchParams();
     if (targetPath) {
         query.set('path', targetPath);
@@ -63,9 +66,23 @@ export async function downloadExportHtmlArchive(targetPath?: string, options: { 
     if (options.includeSource === true) {
         query.set('includeSource', '1');
     }
+    const hasAnnotations = Array.isArray(options.annotations) && options.annotations.length > 0;
+    if (hasAnnotations) {
+        query.set('includeAnnotations', '1');
+    }
     const suffix = query.toString();
     const url = `/api/export-html${suffix ? `?${suffix}` : ''}`;
-    const response = await fetch(url);
+
+    // 含标注时用 POST 传递标注数据，否则保持 GET 以兼容旧逻辑
+    const init: RequestInit = hasAnnotations
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ annotations: options.annotations }),
+        }
+        : { method: 'GET' };
+
+    const response = await fetch(url, init);
 
     if (!response.ok) {
         throw new Error(await parseResponseError(response));

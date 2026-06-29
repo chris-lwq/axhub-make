@@ -56,6 +56,7 @@ export default function PresentationArea(rawProps: PresentationAreaProps) {
                     handleCopyToFigma={props.handleCopyToFigma}
                     handleExportMake={props.handleExportMake}
                     handleExportHtml={props.handleExportHtml}
+                    handleExportHtmlWithAnnotations={props.handleExportHtmlWithAnnotations}
                     handlePublishCloudTarget={props.handlePublishCloudTarget}
                     handleOpenCloudPublishSettings={props.handleOpenCloudPublishSettings}
                     latestCloudPublishUrl={props.latestCloudPublishUrl}

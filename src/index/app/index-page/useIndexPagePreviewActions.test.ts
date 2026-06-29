@@ -442,12 +442,20 @@ describe('useIndexPagePreviewActions source', () => {
     const source = readPreviewRootSource();
 
     expect(source).toContain("import { downloadExportHtmlArchive } from '../../domains/export/export.api';");
-    expect(source).toContain('const handleExportHtml = useCallback(async (options: { includeSource?: boolean } = {}) => {');
+    expect(source).toContain('const handleExportHtml = useCallback(async (options: { includeSource?: boolean; annotations?: unknown[] } = {}) => {');
     expect(source).toContain('if (exportAvailability.htmlExportDisabledReason) {');
     expect(source).toContain('const targetPath = getSelectedSourceBasePath(selectedItem);');
-    expect(source).toContain('await downloadExportHtmlArchive(targetPath, { includeSource: options.includeSource === true });');
+    expect(source).toContain('await downloadExportHtmlArchive(targetPath, { includeSource: options.includeSource === true, annotations: options.annotations });');
     expect(source).toContain('HTML 导出完成，已开始下载');
     expect(source).toContain('handleExportHtml,');
+  });
+
+  it('exposes a handleExportHtmlWithAnnotations action that reads localStorage and bakes annotations into HTML', () => {
+    const source = readPreviewRootSource();
+
+    expect(source).toContain('const handleExportHtmlWithAnnotations = useCallback(async () => {');
+    expect(source).toContain("axhub-global-annotation:");
+    expect(source).toContain('handleExportHtmlWithAnnotations,');
   });
 
   it('builds prototype Canvas iframe URLs from the selected prototype instead of the standalone canvas sidebar', () => {

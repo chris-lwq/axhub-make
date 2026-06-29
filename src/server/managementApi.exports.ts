@@ -15,7 +15,7 @@ import {
   ensureFigmaMakeMeta,
   runFigmaMakePackAndInspect,
 } from './exportMakeArtifacts.ts';
-import { sendJson, sendText } from './http.ts';
+import { sendJson, sendText, readJsonBody } from './http.ts';
 import type { ManagementApiOptions } from './managementApi.ts';
 
 interface SourceBackedExportContext {
@@ -148,6 +148,7 @@ export async function handleSourceBackedExports(
   }
   const targetPath = url.searchParams.get('path') || '';
   const includeSource = url.searchParams.get('includeSource') === '1' || url.searchParams.get('includeSource') === 'true';
+  const includeAnnotations = url.searchParams.get('includeAnnotations') === '1' || url.searchParams.get('includeAnnotations') === 'true';
   const sourceFile = handlers.resolveSourceFileFromMetadata(context, targetPath);
   const {
     resource,
@@ -386,6 +387,24 @@ export async function handleSourceBackedExports(
       return true;
     }
 
+    // 解析 POST body 中的标注数据（仅当 includeAnnotations=1 时）
+    let annotations: unknown[] | undefined;
+    if (includeAnnotations && req.method === 'POST') {
+      try {
+        const body = await readJsonBody<{ annotations?: unknown }>(req);
+        if (Array.isArray(body?.annotations)) {
+          annotations = body.annotations;
+        }
+      } catch {
+        sendJson(res, { error: '请求体不是有效的 JSON' }, { status: 400 });
+        return true;
+      }
+      if (!annotations || annotations.length === 0) {
+        sendJson(res, { error: '未提供有效的标注数据（annotations 为空）' }, { status: 400 });
+        return true;
+      }
+    }
+
     // When source is available, perform actual HTML export
     if (sourceFile) {
       const communicationStore = createProjectCommunicationStore(context.project.root);
@@ -401,6 +420,7 @@ export async function handleSourceBackedExports(
           displayName: String(resource?.title || resource?.name || resource?.id || path.basename(path.dirname(sourceFile))),
           group: targetPath.split('/')[0] || 'prototypes',
           includeSource,
+          annotations,
         }, handlers.buildAttachmentContentDisposition);
 
         communicationStore.appendExportRecord({
@@ -412,6 +432,7 @@ export async function handleSourceBackedExports(
           metadata: {
             path: targetPath,
             ...(includeSource ? { includeSource: true } : {}),
+            ...(annotations ? { includeAnnotations: true, annotationCount: annotations.length } : {}),
           },
         });
       } catch (error: any) {

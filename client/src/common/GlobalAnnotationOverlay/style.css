@@ -1,7 +1,7 @@
 /**
  * 全局标注浮层样式
  *
- * 使用 fixed 定位，高 zIndex 覆盖原型内容
+ * 入口停靠在左上角，可收起为边界小标签
  * 中性配色，橙色作为标注主色，与原型视觉区分
  */
 
@@ -35,161 +35,133 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     background-color: rgba(217, 119, 6, 0.06) !important;
 }
 
-/* ===== 标记点 ===== */
-.global-annotation-marker {
+/* ===== 左上角停靠栏 ===== */
+.global-annotation-dock {
     position: fixed;
     left: 0;
     top: 0;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 2px solid #ffffff;
-    border-radius: 50%;
-    background: #D97706;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-    transform: translate(-8px, -8px);
     z-index: 9999;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    pointer-events: auto;
+    max-width: 320px;
 }
 
-.global-annotation-marker:hover {
-    transform: translate(-8px, -8px) scale(1.2);
-    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
-}
-
-.global-annotation-marker-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: #ffffff;
-}
-
-/* ===== 标注气泡 ===== */
-.global-annotation-bubble {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 280px;
+/* 展开态：面板 */
+.global-annotation-dock-panel {
+    margin: 16px;
     background: #ffffff;
     border: 1px solid #e5e6eb;
-    border-radius: 10px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
-    z-index: 10000;
-    transform: translate(16px, -8px);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    animation: ga-bubble-in 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    animation: ga-dock-in 0.16s ease;
 }
 
-@keyframes ga-bubble-in {
+@keyframes ga-dock-in {
     from {
         opacity: 0;
-        transform: translate(16px, -4px) scale(0.96);
+        transform: translateX(-8px);
     }
     to {
         opacity: 1;
-        transform: translate(16px, -8px) scale(1);
+        transform: translateX(0);
     }
 }
 
-.global-annotation-bubble-header {
+.global-annotation-dock-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-bottom: 1px solid #f2f3f5;
+    justify-content: space-between;
+    padding: 0 4px;
 }
 
-.global-annotation-bubble-color {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.global-annotation-bubble-title {
-    flex: 1;
-    min-width: 0;
+.global-annotation-dock-title {
     font-size: 13px;
     font-weight: 600;
     color: #1f2329;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    letter-spacing: 0.04em;
 }
 
-.global-annotation-bubble-close {
-    width: 22px;
-    height: 22px;
-    padding: 0;
+.global-annotation-dock-collapse {
+    padding: 2px 8px;
     border: 0;
-    border-radius: 50%;
+    border-radius: 4px;
     background: transparent;
     color: #86909c;
-    font-size: 16px;
-    line-height: 1;
+    font-family: inherit;
+    font-size: 11px;
     cursor: pointer;
-    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.global-annotation-bubble-close:hover {
+.global-annotation-dock-collapse:hover {
     background: #f2f3f5;
     color: #1f2329;
 }
 
-.global-annotation-bubble-text {
-    margin: 0;
-    padding: 10px 14px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #4e5969;
-    word-break: break-word;
-    white-space: pre-wrap;
+/* 收起态：边界小标签 */
+.global-annotation-dock.is-collapsed .global-annotation-dock-panel {
+    display: none;
 }
 
-.global-annotation-bubble-footer {
+.global-annotation-dock-tab {
+    position: relative;
+    margin: 16px 0 0 16px;
+    width: 36px;
+    height: 56px;
+    border: 1px solid #e5e6eb;
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 8px 14px;
-    border-top: 1px solid #f2f3f5;
-    background: #fafbfc;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.global-annotation-bubble-time {
+.global-annotation-dock-tab:hover {
+    transform: translateX(2px);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.18);
+}
+
+.global-annotation-dock-tab-icon {
+    writing-mode: vertical-rl;
+    font-size: 13px;
+    font-weight: 600;
+    color: #D97706;
+    letter-spacing: 0.1em;
+}
+
+.global-annotation-dock-tab-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #D97706;
+    color: #ffffff;
     font-size: 11px;
-    color: #c9cdd4;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(217, 119, 6, 0.4);
 }
 
-.global-annotation-bubble-delete {
-    padding: 2px 10px;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: #f53f3f;
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.global-annotation-bubble-delete:hover {
-    background: #ffece8;
-}
-
-/* ===== 浮动入口按钮 ===== */
+/* ===== 添加标注按钮（dock 内） ===== */
 .global-annotation-toggle {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 18px;
+    padding: 8px 14px;
     border: 1px solid rgba(217, 119, 6, 0.4);
-    border-radius: 999px;
+    border-radius: 8px;
     background: #ffffff;
     color: #D97706;
     font-family: inherit;
@@ -197,22 +169,18 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     user-select: none;
-    z-index: 9999;
 }
 
 .global-annotation-toggle:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
+    background: #fff7ed;
 }
 
 .global-annotation-toggle.is-active {
     background: #D97706;
     color: #ffffff;
     border-color: #D97706;
-    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
 }
 
 .global-annotation-toggle-dot {
@@ -227,56 +195,19 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
 }
 
-/* ===== 编辑模式提示条 ===== */
-.global-annotation-hint {
-    position: fixed;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: rgba(217, 119, 6, 0.95);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
-    pointer-events: none;
-    z-index: 9999;
-    animation: ga-hint-in 0.2s ease;
-}
-
-@keyframes ga-hint-in {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}
-
-/* ===== 标注列表 ===== */
+/* ===== 我的标注列表（dock 内） ===== */
 .global-annotation-list {
-    position: fixed;
-    right: 24px;
-    bottom: 76px;
-    max-width: 320px;
-    min-width: 220px;
-    background: #ffffff;
-    border: 1px solid #e5e6eb;
-    border-radius: 10px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .global-annotation-list-toggle {
     width: 100%;
-    padding: 10px 14px;
-    border: 0;
-    background: transparent;
+    padding: 8px 10px;
+    border: 1px solid #e5e6eb;
+    border-radius: 8px;
+    background: #ffffff;
     color: #1f2329;
     font-family: inherit;
     font-size: 13px;
@@ -288,34 +219,40 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     justify-content: space-between;
 }
 
+.global-annotation-list-toggle:hover {
+    background: #fafbfc;
+}
+
 .global-annotation-list-toggle::after {
     content: '▾';
     color: #86909c;
     font-size: 10px;
 }
 
+.global-annotation-list-toggle[aria-expanded="true"]::after {
+    transform: rotate(180deg);
+}
+
 .global-annotation-list-items {
-    margin: 0;
-    padding: 4px 0 8px;
+    margin: 6px 0 0;
+    padding: 4px;
     list-style: none;
-    border-top: 1px solid #f2f3f5;
-    max-height: 320px;
+    border: 1px solid #f2f3f5;
+    border-radius: 8px;
+    background: #fafbfc;
+    max-height: 260px;
     overflow-y: auto;
 }
 
 .global-annotation-list-item {
-    padding: 8px 14px;
-    border-bottom: 1px solid #f7f8fa;
+    padding: 8px 10px;
+    border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.15s ease;
 }
 
 .global-annotation-list-item:hover {
-    background: #fafbfc;
-}
-
-.global-annotation-list-item:last-child {
-    border-bottom: 0;
+    background: #ffffff;
 }
 
 .global-annotation-list-item-head {
@@ -370,9 +307,323 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     color: #4e5969;
     word-break: break-word;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* ===== 标记点 ===== */
+.global-annotation-marker {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: #D97706;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transform: translate(-8px, -8px);
+    z-index: 9999;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.global-annotation-marker:hover {
+    transform: translate(-8px, -8px) scale(1.2);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+}
+
+.global-annotation-marker-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+/* ===== 标注气泡（查看，支持 resize） ===== */
+.global-annotation-bubble {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 320px;
+    min-width: 240px;
+    max-width: 560px;
+    min-height: 168px;
+    max-height: 80vh;
+    background: #ffffff;
+    border: 1px solid #e5e6eb;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    z-index: 10000;
+    transform: translate(16px, -8px);
+    overflow: hidden;
+    resize: both;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    animation: ga-bubble-in 0.15s ease;
+}
+
+@keyframes ga-bubble-in {
+    from {
+        opacity: 0;
+        transform: translate(16px, -4px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate(16px, -8px) scale(1);
+    }
+}
+
+.global-annotation-bubble-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f2f3f5;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2329;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-annotation-bubble-action {
+    padding: 2px 8px;
+    border: 1px solid #e5e6eb;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #4e5969;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.global-annotation-bubble-action:hover {
+    background: #fff7ed;
+    color: #D97706;
+    border-color: rgba(217, 119, 6, 0.4);
+}
+
+.global-annotation-bubble-close {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #86909c;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-close:hover {
+    background: #f2f3f5;
+    color: #1f2329;
+}
+
+.global-annotation-bubble-text {
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #4e5969;
+    word-break: break-word;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.global-annotation-bubble-attachments {
+    padding: 0 14px 8px;
+    flex-shrink: 0;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.global-annotation-attachment-group {
+    padding: 8px 0 4px;
+    border-top: 1px solid #f7f8fa;
+}
+
+.global-annotation-attachment-group:first-child {
+    border-top: 0;
+}
+
+.global-annotation-attachment-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #86909c;
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+}
+
+.global-annotation-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+}
+
+.global-annotation-image-item {
+    display: block;
+    width: 100%;
+    height: 64px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #f2f3f5;
+    background: #fafbfc;
+}
+
+.global-annotation-image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.global-annotation-link-list,
+.global-annotation-file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.global-annotation-link-list a,
+.global-annotation-file-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #2563EB;
+    text-decoration: none;
+    overflow: hidden;
+    transition: background-color 0.15s ease;
+}
+
+.global-annotation-link-list a:hover,
+.global-annotation-file-list a:hover {
+    background: #f2f3f5;
+}
+
+.global-annotation-link-list a {
+    color: #2563EB;
+}
+
+.global-annotation-link-list a::before {
+    content: '🔗';
+    flex-shrink: 0;
+}
+
+.global-annotation-file-list a {
+    color: #4e5969;
+}
+
+.global-annotation-file-list a::before {
+    content: '📎';
+    flex-shrink: 0;
+}
+
+.global-attachment-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-attachment-size {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: #c9cdd4;
+}
+
+.global-annotation-bubble-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 22px 8px 14px;
+    border-top: 1px solid #f2f3f5;
+    background: #fafbfc;
+    flex-shrink: 0;
+}
+
+.global-annotation-bubble-time {
+    font-size: 11px;
+    color: #c9cdd4;
+}
+
+.global-annotation-bubble-delete {
+    padding: 2px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #f53f3f;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.global-annotation-bubble-delete:hover {
+    background: #ffece8;
+}
+
+/* ===== 编辑模式提示条 ===== */
+.global-annotation-hint {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, 0.95);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+    pointer-events: none;
+    z-index: 9999;
+    animation: ga-hint-in 0.2s ease;
+}
+
+@keyframes ga-hint-in {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }
 
 /* ===== 标注输入弹窗 ===== */
@@ -391,6 +642,9 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     border-radius: 12px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
     animation: ga-popup-in 0.16s ease;
 }
 
@@ -411,6 +665,7 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     justify-content: space-between;
     padding: 12px 16px;
     border-bottom: 1px solid #f2f3f5;
+    flex-shrink: 0;
 }
 
 .global-annotation-popup-title {
@@ -438,12 +693,20 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     color: #1f2329;
 }
 
+.global-annotation-popup-body {
+    padding: 4px 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
 .global-annotation-popup-target {
-    padding: 8px 16px;
+    padding: 8px 10px;
+    margin: 8px 0 4px;
     font-size: 12px;
     color: #86909c;
     background: #f7f8fa;
-    border-bottom: 1px solid #f2f3f5;
+    border-radius: 6px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -454,10 +717,93 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     font-weight: 600;
 }
 
+.global-annotation-popup-field {
+    margin: 12px 0;
+}
+
+.global-annotation-field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4e5969;
+}
+
+/* 颜色选择器 */
+.global-annotation-color-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.global-annotation-color-swatch {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.global-annotation-color-swatch:hover {
+    transform: scale(1.12);
+}
+
+.global-annotation-color-swatch.is-selected {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1f2329;
+}
+
+.global-annotation-color-custom {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.global-annotation-color-custom::after {
+    content: '+';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+}
+
+.global-annotation-color-custom input[type="color"] {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.global-annotation-color-custom-preview {
+    position: absolute;
+    inset: 0;
+}
+
+/* 文本输入 */
 .global-annotation-textarea {
     display: block;
-    width: calc(100% - 24px);
-    margin: 12px auto;
+    width: 100%;
+    margin: 0;
     padding: 10px 12px;
     border: 1px solid #e5e6eb;
     border-radius: 8px;
@@ -483,12 +829,196 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     color: #c9cdd4;
 }
 
+/* 通用 input */
+.global-annotation-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid #e5e6eb;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f2329;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    box-sizing: border-box;
+}
+
+.global-annotation-input:focus {
+    border-color: #D97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+}
+
+.global-annotation-input::placeholder {
+    color: #c9cdd4;
+}
+
+/* 链接输入 */
+.global-annotation-link-input {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.global-annotation-link-input .global-annotation-input:nth-child(1) {
+    flex: 0 0 30%;
+}
+
+/* chip 列表（链接/文件草稿） */
+.global-annotation-chip-list,
+.global-annotation-draft-file-list {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.global-annotation-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid #e5e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    font-size: 12px;
+    color: #4e5969;
+}
+
+.global-annotation-chip::before {
+    content: '🔗';
+    flex-shrink: 0;
+}
+
+.global-annotation-chip-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-annotation-chip-remove {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #86909c;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.global-annotation-chip-remove:hover {
+    background: #ffece8;
+    color: #f53f3f;
+}
+
+/* 附件上传区 */
+.global-annotation-attach-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.global-annotation-attach-hint {
+    font-size: 11px;
+    color: #c9cdd4;
+}
+
+/* 图片草稿网格 */
+.global-annotation-draft-image-grid {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
+}
+
+.global-annotation-draft-image {
+    position: relative;
+    width: 100%;
+    height: 64px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #f2f3f5;
+    background: #fafbfc;
+}
+
+.global-annotation-draft-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.global-annotation-draft-image-remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.7);
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.global-annotation-draft-image-remove:hover {
+    background: rgba(245, 63, 63, 0.9);
+}
+
+/* 文件草稿项 */
+.global-annotation-draft-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid #e5e6eb;
+    border-radius: 6px;
+    background: #fafbfc;
+    font-size: 12px;
+}
+
+.global-annotation-draft-file::before {
+    content: '📎';
+    flex-shrink: 0;
+}
+
+/* 错误提示 */
+.global-annotation-popup-error {
+    margin: 8px 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #ffece8;
+    color: #f53f3f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ===== 弹窗底部按钮 ===== */
 .global-annotation-popup-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 16px 14px;
+    padding: 12px 16px;
     gap: 12px;
+    border-top: 1px solid #f2f3f5;
+    flex-shrink: 0;
 }
 
 .global-annotation-popup-tip {
@@ -516,13 +1046,18 @@ body.global-annotation-editing *:hover:not(#__axhub_annotation_host__):not(.glob
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.global-annotation-btn.is-small {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
 .global-annotation-btn.is-secondary {
     background: #ffffff;
     border-color: #e5e6eb;
     color: #4e5969;
 }
 
-.global-annotation-btn.is-secondary:hover {
+.global-annotation-btn.is-secondary:hover:not(:disabled) {
     background: #f7f8fa;
     border-color: #c9cdd4;
 }

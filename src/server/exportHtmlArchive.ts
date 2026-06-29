@@ -24,6 +24,8 @@ import { isPathInside } from './projectCore/index.ts';
 const OFFLINE_REACT_FILE = 'react.production.min.js';
 const OFFLINE_REACT_DOM_FILE = 'react-dom.production.min.js';
 const OFFLINE_BOOTSTRAP_FILE = 'export-html-bootstrap.js';
+const ANNOTATION_OVERLAY_LIB_NAME = 'AnnotationOverlayModule';
+const ANNOTATION_OVERLAY_FILE = 'annotation-overlay.js';
 const requireFromCurrentModule = createRequire(import.meta.url);
 const currentModuleDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -196,12 +198,24 @@ function generateOfflineHtml(options: {
   bootstrapPath: string;
   cssText?: string;
   cssPath?: string;
+  annotationOverlayPath?: string;
+  annotationOverlayCss?: string;
+  annotationOverlayProps?: { prototypeName: string; initialAnnotations: unknown[] };
 }): string {
   const cssBlock = options.cssText?.trim()
     ? `\n  <style>\n${options.cssText}\n  </style>`
     : '';
   const cssLink = options.cssPath
     ? `\n  <link rel="stylesheet" href="${options.cssPath}">`
+    : '';
+  const annotationCssBlock = options.annotationOverlayCss?.trim()
+    ? `\n  <style data-annotation-overlay>\n${options.annotationOverlayCss}\n  </style>`
+    : '';
+
+  const hasAnnotationOverlay = Boolean(options.annotationOverlayPath && options.annotationOverlayProps);
+  // 将标注数据烘焙为 JSON，注入到 window.__AXHUB_BAKED_ANNOTATIONS__
+  const annotationDataScript = hasAnnotationOverlay
+    ? `\n  <script>window.__AXHUB_BAKED_ANNOTATIONS__ = ${JSON.stringify(options.annotationOverlayProps!.initialAnnotations)}; window.__AXHUB_BAKED_ANNOTATIONS_PROTOTYPE__ = ${JSON.stringify(options.annotationOverlayProps!.prototypeName)};</script>`
     : '';
 
   return `<!doctype html>
@@ -233,7 +247,7 @@ function generateOfflineHtml(options: {
       width: 100vw;
       height: 100vh;
     }
-  </style>${cssBlock}${cssLink}
+  </style>${cssBlock}${cssLink}${annotationCssBlock}
 </head>
 <body>
 
@@ -245,7 +259,7 @@ function generateOfflineHtml(options: {
       }
     })();
   </script>
-
+${annotationDataScript}
   <div id="root"></div>
 
   <script src="${options.reactPath}"></script>
@@ -298,6 +312,31 @@ function generateOfflineHtml(options: {
         }
 
         renderComponent(Component);
+
+        ${hasAnnotationOverlay ? `
+        // 加载并挂载标注浮层（含烘焙的标注数据）
+        try {
+          await loadEntryScript('${options.annotationOverlayPath}');
+          var OverlayModule = window.${ANNOTATION_OVERLAY_LIB_NAME};
+          var Overlay = OverlayModule && (OverlayModule.default || OverlayModule);
+          if (Overlay && window.React && window.ReactDOM) {
+            var overlayRoot = document.createElement('div');
+            overlayRoot.id = 'annotation-overlay-root';
+            document.body.appendChild(overlayRoot);
+            var overlayProps = {
+              prototypeName: window.__AXHUB_BAKED_ANNOTATIONS_PROTOTYPE__ || '',
+              readOnly: true,
+              initialAnnotations: window.__AXHUB_BAKED_ANNOTATIONS__ || []
+            };
+            if (typeof window.ReactDOM.createRoot === 'function') {
+              window.ReactDOM.createRoot(overlayRoot).render(window.React.createElement(Overlay, overlayProps));
+            } else {
+              window.ReactDOM.render(window.React.createElement(Overlay, overlayProps), overlayRoot);
+            }
+          }
+        } catch (overlayError) {
+          console.error('[Html Template] 标注浮层加载失败:', overlayError);
+        }` : ''}
       } catch (error) {
         console.error('[Html Template] 页面初始化失败:', error);
       }
@@ -321,6 +360,11 @@ export interface ExportHtmlOptions {
   displayName: string;
   group: string;
   includeSource?: boolean;
+  /**
+   * 烘焙进导出 HTML 的标注数据。非空时构建标注浮层并注入到导出页（只读模式）。
+   * 数据来源通常是预览页 localStorage 中的标注列表。
+   */
+  annotations?: unknown[];
 }
 
 export interface ExportHtmlStaticFile {
@@ -479,6 +523,23 @@ export async function buildExportHtmlStaticFiles(options: ExportHtmlOptions): Pr
   const buildResult = await buildOnDemand(projectRoot, sourceFile);
   console.log(`[导出 HTML] 构建完成，JS ${buildResult.jsCode.length} bytes, CSS ${buildResult.cssText.length} bytes`);
 
+  // 构建标注浮层（仅当提供了非空标注数据时）
+  const annotations = Array.isArray(options.annotations) ? options.annotations : [];
+  const hasAnnotations = annotations.length > 0;
+  let annotationOverlayJs = '';
+  let annotationOverlayCss = '';
+  if (hasAnnotations) {
+    const overlayEntryPath = path.resolve(projectRoot, 'src', 'common', 'GlobalAnnotationOverlay', 'index.tsx');
+    if (!fs.existsSync(overlayEntryPath)) {
+      throw new Error(`标注浮层入口不存在: ${overlayEntryPath}`);
+    }
+    console.log(`[导出 HTML] 构建标注浮层（${annotations.length} 条标注）...`);
+    const overlayBuild = await buildOnDemand(projectRoot, overlayEntryPath, ANNOTATION_OVERLAY_LIB_NAME);
+    annotationOverlayJs = overlayBuild.jsCode;
+    annotationOverlayCss = overlayBuild.cssText;
+    console.log(`[导出 HTML] 标注浮层构建完成，JS ${annotationOverlayJs.length} bytes, CSS ${annotationOverlayCss.length} bytes`);
+  }
+
   const reactUmdPath = resolveNodeModuleFile(projectRoot, path.join('react', 'umd', OFFLINE_REACT_FILE));
   const reactDomUmdPath = resolveNodeModuleFile(projectRoot, path.join('react-dom', 'umd', OFFLINE_REACT_DOM_FILE));
   const extractedCss = extractLargeCssDataUris(buildResult.cssText || '');
@@ -494,6 +555,14 @@ export async function buildExportHtmlStaticFiles(options: ExportHtmlOptions): Pr
     bootstrapPath: `./assets/${OFFLINE_BOOTSTRAP_FILE}`,
     cssText: shouldExternalizeCss ? '' : cssText,
     cssPath: shouldExternalizeCss ? './index.css' : undefined,
+    ...(hasAnnotations ? {
+      annotationOverlayPath: `./${ANNOTATION_OVERLAY_FILE}`,
+      annotationOverlayCss,
+      annotationOverlayProps: {
+        prototypeName: entryName,
+        initialAnnotations: annotations,
+      },
+    } : {}),
   });
 
   const files: ExportHtmlStaticFile[] = [
@@ -507,6 +576,9 @@ export async function buildExportHtmlStaticFiles(options: ExportHtmlOptions): Pr
     files.push(toStaticFile('index.css', 'text/css; charset=utf-8', cssText));
   }
   files.push(...extractedCss.files);
+  if (hasAnnotations) {
+    files.push(toStaticFile(ANNOTATION_OVERLAY_FILE, 'application/javascript; charset=utf-8', annotationOverlayJs));
+  }
 
   const mediaDir = path.join(projectRoot, 'src', 'media');
   for (const relativePath of listFilesRecursive(mediaDir)) {

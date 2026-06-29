@@ -142,7 +142,8 @@ interface PresentationToolbarProps {
     handleRefreshElement: () => void;
     handleCopyToFigma: () => void;
     handleExportMake: () => void;
-    handleExportHtml: (options?: { includeSource?: boolean }) => void;
+    handleExportHtml: (options?: { includeSource?: boolean; annotations?: unknown[] }) => void;
+    handleExportHtmlWithAnnotations: () => void | Promise<void>;
     handlePublishCloudTarget: (target: CloudPublishTarget) => void | Promise<void>;
     handleOpenCloudPublishSettings: (target?: CloudPublishTarget) => void;
     latestCloudPublishUrl: string;
@@ -211,6 +212,7 @@ export default function PresentationToolbar({
     handleCopyToFigma,
     handleExportMake,
     handleExportHtml,
+    handleExportHtmlWithAnnotations,
     handlePublishCloudTarget,
     handleOpenCloudPublishSettings,
     latestCloudPublishUrl,
@@ -1265,6 +1267,12 @@ export default function PresentationToolbar({
                             className="gap-2 h-7 text-sm"
                         >
                             <Download className="h-3.5 w-3.5" /> 导出 HTML（含源码）
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={() => handleExportHtmlWithAnnotations()}
+                            className="gap-2 h-7 text-sm"
+                        >
+                            <Download className="h-3.5 w-3.5" /> 导出 HTML（含标注）
                         </DropdownMenuItem>
                     </>
                 ) : null}

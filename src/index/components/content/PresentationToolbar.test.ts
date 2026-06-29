@@ -99,6 +99,13 @@ describe('PresentationToolbar cloud publishing source', () => {
     expect(source).toContain('导出 HTML（含源码）');
   });
 
+  it('offers an HTML export action that bakes annotations into the bundle', () => {
+    const source = readToolbarSource();
+
+    expect(source).toContain('handleExportHtmlWithAnnotations()');
+    expect(source).toContain('导出 HTML（含标注）');
+  });
+
   it('wires cloud publishing menu actions through explicit target handlers', () => {
     const source = readToolbarSource();
 

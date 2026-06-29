@@ -83,8 +83,13 @@ function getDefaultExport<T = any>(module: any, packageName: string): T {
  *
  * @param projectRoot - Absolute path to the project root.
  * @param entryFilePath - Absolute path to the entry file (e.g. `src/prototypes/express-home/index.tsx`).
+ * @param libName - Optional IIFE global name (defaults to `UserComponent`).
  */
-export async function buildOnDemand(projectRoot: string, entryFilePath: string): Promise<OnDemandBuildResult> {
+export async function buildOnDemand(
+  projectRoot: string,
+  entryFilePath: string,
+  libName: string = 'UserComponent',
+): Promise<OnDemandBuildResult> {
   const vendorAliases = loadVendorAliases(projectRoot);
   const [viteModule, reactModule, tailwindcssModule] = await Promise.all([
     importPackageFromProject(projectRoot, 'vite'),
@@ -132,7 +137,7 @@ export async function buildOnDemand(projectRoot: string, entryFilePath: string):
       lib: {
         entry: entryFilePath,
         formats: ['iife'],
-        name: 'UserComponent',
+        name: libName,
         fileName: () => 'axure-export.js',
       },
       rollupOptions: {

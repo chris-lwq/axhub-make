@@ -2033,7 +2033,7 @@ export function useIndexPagePreviewActions(params: any) {
         selectedItem,
     ]);
 
-    const handleExportHtml = useCallback(async (options: { includeSource?: boolean } = {}) => {
+    const handleExportHtml = useCallback(async (options: { includeSource?: boolean; annotations?: unknown[] } = {}) => {
         if (activeTab !== 'prototypes' || !selectedItem) {
             messageApi.warning('请先选择一个原型页面');
             return;
@@ -2050,15 +2050,20 @@ export function useIndexPagePreviewActions(params: any) {
         }
 
         const itemLabel = selectedItem.displayName || selectedItem.name;
-        const hide = messageApi.loading(`正在导出原型「${itemLabel}」HTML，时间较长时请耐心等待...`, 0);
+        const hasAnnotations = Array.isArray(options.annotations) && options.annotations.length > 0;
+        const loadingText = hasAnnotations
+            ? `正在导出原型「${itemLabel}」HTML（含 ${(options.annotations as unknown[]).length} 条标注），时间较长请耐心等待...`
+            : `正在导出原型「${itemLabel}」HTML，时间较长时请耐心等待...`;
+        const hide = messageApi.loading(loadingText, 0);
         try {
-            await downloadExportHtmlArchive(targetPath, { includeSource: options.includeSource === true });
+            await downloadExportHtmlArchive(targetPath, { includeSource: options.includeSource === true, annotations: options.annotations });
             void postProjectCommunicationRecord(selectedItem, 'exports', {
                 operationType: 'export-html',
                 status: 'success',
                 metadata: {
                     targetPath,
                     ...(options.includeSource === true ? { includeSource: true } : {}),
+                    ...(hasAnnotations ? { includeAnnotations: true } : {}),
                 },
             }).catch(() => undefined);
             messageApi.success(`「${itemLabel}」HTML 导出完成，已开始下载`);
@@ -2077,6 +2082,52 @@ export function useIndexPagePreviewActions(params: any) {
         exportAvailability.htmlExportDisabledReason,
         messageApi,
         selectedItem,
+    ]);
+
+    // 导出 HTML（含标注）：从预览页 localStorage 读取该原型的标注数据并烘焙进 HTML
+    const handleExportHtmlWithAnnotations = useCallback(async () => {
+        if (activeTab !== 'prototypes' || !selectedItem) {
+            messageApi.warning('请先选择一个原型页面');
+            return;
+        }
+        if (exportAvailability.htmlExportDisabledReason) {
+            messageApi.warning(exportAvailability.htmlExportDisabledReason);
+            return;
+        }
+        const targetPath = getSelectedSourceBasePath(selectedItem);
+        if (!targetPath) {
+            messageApi.warning('当前资源未声明本地文件路径，无法导出 HTML');
+            return;
+        }
+
+        // 原型名：targetPath 形如 "prototypes/<name>"，取最后一段
+        const prototypeName = targetPath.split('/').filter(Boolean).pop() || '';
+        const storageKey = `axhub-global-annotation:${prototypeName}`;
+        let annotations: unknown[] = [];
+        try {
+            const raw = window.localStorage.getItem(storageKey);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    annotations = parsed;
+                }
+            }
+        } catch {
+            // 读取失败忽略
+        }
+
+        if (annotations.length === 0) {
+            messageApi.warning(`原型「${selectedItem.displayName || selectedItem.name}」当前没有标注，请先在预览页添加标注再导出`);
+            return;
+        }
+
+        await handleExportHtml({ annotations });
+    }, [
+        activeTab,
+        exportAvailability.htmlExportDisabledReason,
+        messageApi,
+        selectedItem,
+        handleExportHtml,
     ]);
 
     const handleOpenCloudPublishSettings = useCallback((target: CloudPublishTarget = 's3') => {
@@ -2887,6 +2938,7 @@ export function useIndexPagePreviewActions(params: any) {
         handleCopyToFigma,
         handleExportMake,
         handleExportHtml,
+        handleExportHtmlWithAnnotations,
         handlePublishCloudTarget,
         handleOpenCloudPublishSettings,
         latestCloudPublishUrl,

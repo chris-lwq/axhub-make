@@ -348,7 +348,8 @@ export interface PresentationAreaActions {
     setQrCodeVisible: (visible: boolean) => void;
     handleCopyToFigma: () => void;
     handleExportMake: () => void;
-    handleExportHtml: (options?: { includeSource?: boolean }) => void;
+    handleExportHtml: (options?: { includeSource?: boolean; annotations?: unknown[] }) => void;
+    handleExportHtmlWithAnnotations: () => void | Promise<void>;
     handlePublishCloudTarget: (target: CloudPublishTarget) => void | Promise<void>;
     handleOpenCloudPublishSettings: (target?: CloudPublishTarget) => void;
     latestCloudPublishUrl: string;
